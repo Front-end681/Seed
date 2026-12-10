@@ -9,6 +9,18 @@ from typing import Iterable
 from .model_catalog import MODEL_CATALOG, ModelName, model_size_gib
 
 
+def _cached_huggingface_files(
+    name: ModelName,
+    destination: Path,
+) -> list[Path] | None:
+    asset = MODEL_CATALOG[name]
+    model_dir = destination / name
+    files = [model_dir / filename for filename in asset.files]
+    if files and all(path.is_file() and path.stat().st_size > 0 for path in files):
+        return files
+    return None
+
+
 def _download_huggingface(
     name: ModelName,
     destination: Path,
@@ -23,6 +35,13 @@ def _download_huggingface(
     asset = MODEL_CATALOG[name]
     model_dir = destination / name
     model_dir.mkdir(parents=True, exist_ok=True)
+    cached = (
+        _cached_huggingface_files(name, destination)
+        if name in {"voxcpm2", "seed-vc", "yingmusic", "ecapa", "wavlm"}
+        else None
+    )
+    if cached is not None:
+        return cached
     downloaded: list[Path] = []
     if name in {"voxcpm2", "ecapa", "wavlm"}:
         snapshot_path = Path(
@@ -116,7 +135,10 @@ def download_models(
     for name in names:
         if name not in MODEL_CATALOG:
             raise ValueError(f"unknown model: {name}")
-        if name == "separator":
+        cached = _cached_huggingface_files(name, destination)
+        if cached is not None:
+            files = cached
+        elif name == "separator":
             files = _download_separator(destination)
         elif name == "dnsmos":
             files = _download_github_raw(destination)
@@ -130,6 +152,7 @@ def download_models(
             "size_bytes": asset.size_bytes,
             "size_gib": round(model_size_gib(asset.size_bytes), 2),
             "files": [str(path) for path in files],
+            "cache": "existing" if cached is not None else "downloaded",
         }
     manifest_path = destination / "download_manifest.json"
     manifest_path.write_text(

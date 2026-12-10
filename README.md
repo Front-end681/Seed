@@ -79,6 +79,17 @@ The notebook defaults to:
 /content/drive/MyDrive/VoiceFactory/
 ```
 
+`VoiceFactory_Public.ipynb` clones the public `Front-End` branch into
+`/content/Seed_Public` and stores model files in:
+
+```text
+/content/drive/MyDrive/VoiceFactory/models/
+```
+
+The download command reuses complete cached files and resumes partial
+downloads. The manifest is written as `download_manifest.json` inside the
+same Drive cache.
+
 The package itself accepts `--root` or `VOICE_FACTORY_ROOT`; it does not
 assume a path.
 

@@ -35,7 +35,15 @@ MODEL_CATALOG: dict[ModelName, ModelAsset] = {
         revision="7936080b41163874f38610f46f438e2c0757f9fd",
         license="Apache-2.0",
         size_bytes=4_957_031_714,
-        files=("model.safetensors", "audiovae.pth"),
+        files=(
+            "model.safetensors",
+            "audiovae.pth",
+            "config.json",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "special_tokens_map.json",
+            "tokenization_voxcpm2.py",
+        ),
         source="huggingface",
     ),
     "seed-vc": ModelAsset(
@@ -65,7 +73,14 @@ MODEL_CATALOG: dict[ModelName, ModelAsset] = {
         revision="0f99f2d0ebe89ac095bcc5903c4dd8f72b367286",
         license="Apache-2.0",
         size_bytes=177_636_063,
-        files=("embedding_model.ckpt", "classifier.ckpt"),
+        files=(
+            "embedding_model.ckpt",
+            "classifier.ckpt",
+            "hyperparams.yaml",
+            "config.json",
+            "mean_var_norm_emb.ckpt",
+            "label_encoder.txt",
+        ),
         source="huggingface",
     ),
     "wavlm": ModelAsset(
@@ -74,7 +89,11 @@ MODEL_CATALOG: dict[ModelName, ModelAsset] = {
         revision="feb593a6c23c1cc3d9510425c29b0a14d2b07b1e",
         license="Official UniSpeech license",
         size_bytes=809_026_961,
-        files=("pytorch_model.bin",),
+        files=(
+            "pytorch_model.bin",
+            "config.json",
+            "preprocessor_config.json",
+        ),
         source="huggingface",
     ),
     "separator": ModelAsset(
