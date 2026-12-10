@@ -73,6 +73,13 @@ For temporary public-repository testing, use
 `VoiceFactory_Public.ipynb`. It clones the public `Front-End` branch into
 `/content/Seed_Public`, and does not require a private repository token.
 
+The public notebook has exactly three cells:
+
+1. mount Google Drive;
+2. clone/install/download every required model into the permanent Drive
+   cache;
+3. launch the Gradio UI and print a public share link.
+
 The notebook defaults to:
 
 ```text
