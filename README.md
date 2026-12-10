@@ -69,6 +69,10 @@ Open `VoiceFactory.ipynb`. It has five cells:
 4. Stage C: calculate metrics, filter, rank and create human audition;
 5. Stage D: export 40 kHz mono WAVs, manifest and report.
 
+For temporary public-repository testing, use
+`VoiceFactory_Public.ipynb`. It clones the public `Front-End` branch into
+`/content/Seed_Public`, and does not require a private repository token.
+
 The notebook defaults to:
 
 ```text
