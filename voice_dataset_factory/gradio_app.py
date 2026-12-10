@@ -38,12 +38,14 @@ class VoiceFactoryUI:
         seed_vc_repo: str | Path,
         model_root: str | Path,
         svc_python: str,
+        device: str = "cuda",
     ):
         self.root = Path(root)
         self.config_path = Path(config_path)
         self.seed_vc_repo = Path(seed_vc_repo)
         self.model_root = Path(model_root)
         self.svc_python = svc_python
+        self.device = device
         self.config = Config.load(self.config_path)
         self.root.mkdir(parents=True, exist_ok=True)
 
@@ -59,7 +61,10 @@ class VoiceFactoryUI:
             self.root,
             source_kind=source_kind,
         )
-        speaker = ECAPAAdapter(savedir=self.model_root / "ecapa")
+        speaker = ECAPAAdapter(
+            savedir=self.model_root / "ecapa",
+            device=self.device,
+        )
         embedding = speaker.embedding(anchor_path)
         np.save(self.root / "anchor" / "anchor_embedding.npy", embedding)
         return (
@@ -78,6 +83,7 @@ class VoiceFactoryUI:
         adapter = VoxCPM2Adapter(
             revision=self.config.models.voxcpm2_revision,
             model_dir=self.model_root / "voxcpm2",
+            device=self.device,
         )
         output_dir = self.root / "voice_design" / "candidates"
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -256,7 +262,10 @@ class VoiceFactoryUI:
         if not anchor_embedding_path.exists():
             return "Lock a target anchor first.", "", ""
         anchor_embedding = np.load(anchor_embedding_path).tolist()
-        speaker = ECAPAAdapter(savedir=self.model_root / "ecapa")
+        speaker = ECAPAAdapter(
+            savedir=self.model_root / "ecapa",
+            device=self.device,
+        )
         quality = DNSMOSAdapter(model_dir=self.model_root / "dnsmos")
         generated: list[tuple[str, Path]] = []
         with generated_csv.open("r", encoding="utf-8", newline="") as stream:
@@ -330,6 +339,7 @@ def create_app(
     seed_vc_repo: str | Path,
     model_root: str | Path,
     svc_python: str,
+    device: str = "cuda",
 ):
     gr = importlib.import_module("gradio")
     ui = VoiceFactoryUI(
@@ -338,6 +348,7 @@ def create_app(
         seed_vc_repo=seed_vc_repo,
         model_root=model_root,
         svc_python=svc_python,
+        device=device,
     )
     with gr.Blocks(title="Voice Dataset Factory") as demo:
         gr.Markdown(
@@ -479,6 +490,7 @@ def launch(
     seed_vc_repo: str | Path,
     model_root: str | Path,
     svc_python: str,
+    device: str = "cuda",
     share: bool = True,
 ):
     demo = create_app(
@@ -487,6 +499,7 @@ def launch(
         seed_vc_repo=seed_vc_repo,
         model_root=model_root,
         svc_python=svc_python,
+        device=device,
     )
     demo.launch(share=share)
 
@@ -512,12 +525,14 @@ def main() -> None:
         "VOICE_FACTORY_SVC_PYTHON",
         "python",
     )
+    device = os.environ.get("VOICE_FACTORY_DEVICE", "cuda")
     launch(
         root=root,
         config_path=config_path,
         seed_vc_repo=seed_vc_repo,
         model_root=model_root,
         svc_python=svc_python,
+        device=device,
         share=True,
     )
 

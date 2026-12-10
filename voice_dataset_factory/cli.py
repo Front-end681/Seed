@@ -107,6 +107,10 @@ def design(
         Path | None,
         typer.Option("--model-dir"),
     ] = None,
+    device: Annotated[
+        str,
+        typer.Option("--device"),
+    ] = "cuda",
 ) -> None:
     """Generate 16 VoxCPM2 voice-design candidates."""
     config = Config.load(config_path)
@@ -120,6 +124,7 @@ def design(
     adapter = VoxCPM2Adapter(
         revision=config.models.voxcpm2_revision,
         model_dir=model_dir,
+        device=device,
     )
     rows = []
     for index in range(config.voice_design.candidates):

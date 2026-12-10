@@ -13,6 +13,7 @@ def test_gradio_app_creates_blocks(tmp_path: Path) -> None:
         seed_vc_repo=tmp_path / "seed-vc",
         model_root=tmp_path / "models",
         svc_python="python",
+        device="cpu",
     )
     assert app.__class__.__name__ == "Blocks"
 
@@ -24,6 +25,7 @@ def test_save_audition_updates_candidate(tmp_path: Path) -> None:
         seed_vc_repo=tmp_path / "seed-vc",
         model_root=tmp_path / "models",
         svc_python="python",
+        device="cpu",
     )
     audition = tmp_path / "root" / "generation" / "audition.csv"
     audition.parent.mkdir(parents=True, exist_ok=True)
@@ -44,6 +46,7 @@ def test_save_audition_creates_csv_before_filter(tmp_path: Path) -> None:
         seed_vc_repo=tmp_path / "seed-vc",
         model_root=tmp_path / "models",
         svc_python="python",
+        device="cpu",
     )
     audition = tmp_path / "root" / "generation" / "audition.csv"
     status = ui.save_audition("/tmp/candidate.wav", 4.0, True)

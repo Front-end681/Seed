@@ -140,6 +140,11 @@ torch == 2.4.x
 
 If the check fails, the notebook stops before running model inference.
 
+The notebook automatically selects `cuda` when a GPU is available and
+`cpu` otherwise. CPU mode is supported for smoke tests and small files, but
+will be substantially slower and may exceed Colab session time. Seed-VC,
+VoxCPM2 and ECAPA receive the selected device through the UI/CLI.
+
 ## CLI
 
 ```bash
