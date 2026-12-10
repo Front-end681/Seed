@@ -14,6 +14,8 @@ def test_public_notebook_has_three_ordered_cells() -> None:
     third = "".join(notebook["cells"][2]["source"])
     assert "drive.mount" in first
     assert "PUBLIC_REPO_URL" in second
+    assert "ROOT / 'repos' / 'Seed_Public'" in second
+    assert "ROOT / 'repos' / 'seed-vc'" in second
     assert "voice-factory download" in second
     assert "voxcpm2" in second
     assert "gradio_app import launch" in third

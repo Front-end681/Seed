@@ -61,17 +61,17 @@ Do not run model inference locally.
 
 ## Colab
 
-Open `VoiceFactory.ipynb`. It has five cells:
+Open `VoiceFactory.ipynb`. It has three cells:
 
-1. mount Drive, install the package, pin upstream commits and validate T4;
-2. create or select the target anchor;
-3. Stage B: convert real user-singing guides with Seed-VC;
-4. Stage C: calculate metrics, filter, rank and create human audition;
-5. Stage D: export 40 kHz mono WAVs, manifest and report.
+1. mount Google Drive;
+2. locate the uploaded private project folder, install, create the Python
+   3.12 environment, and download required model/code files to Drive;
+3. launch the Gradio UI.
 
 For temporary public-repository testing, use
 `VoiceFactory_Public.ipynb`. It clones the public `Front-End` branch into
-`/content/Seed_Public`, and does not require a private repository token.
+`MyDrive/VoiceFactory/repos/Seed_Public`, and does not require a private
+repository token.
 
 The public notebook has exactly three cells:
 
@@ -87,7 +87,7 @@ The notebook defaults to:
 ```
 
 `VoiceFactory_Public.ipynb` clones the public `Front-End` branch into
-`/content/Seed_Public` and stores model files in:
+`MyDrive/VoiceFactory/repos/Seed_Public` and stores model files in:
 
 ```text
 /content/drive/MyDrive/VoiceFactory/models/
@@ -113,10 +113,10 @@ MyDrive/Seed/
 MyDrive/VoiceFactory/repo/
 ```
 
-If the folder is elsewhere, set `REPO_DIR` in Cell 1 to its exact
+If the folder is elsewhere, set `REPO_DIR` in Cell 2 to its exact
 `/content/drive/MyDrive/...` path.
 
-Run the five cells in order or use **Runtime -> Run all**. Cell 5 launches
+Run the three cells in order or use **Runtime -> Run all**. Cell 3 launches
 the Gradio UI with a share link. The UI provides target-anchor locking,
 voice design, singing generation, human audition and export.
 
