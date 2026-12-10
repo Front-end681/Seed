@@ -78,6 +78,26 @@ The notebook defaults to:
 The package itself accepts `--root` or `VOICE_FACTORY_ROOT`; it does not
 assume a path.
 
+### Private repository / Drive upload
+
+The notebook does not clone the project repository. If the repository is
+private, upload the project folder to Drive first. Cell 1 searches these
+locations:
+
+```text
+MyDrive/VoiceFactory/
+MyDrive/VoiceFactory/Seed/
+MyDrive/Seed/
+MyDrive/VoiceFactory/repo/
+```
+
+If the folder is elsewhere, set `REPO_DIR` in Cell 1 to its exact
+`/content/drive/MyDrive/...` path.
+
+The notebook is a Colab notebook, not a web UI. Run the five cells in order
+or use **Runtime -> Run all**. Outputs and audio players appear inside the
+notebook. A true web UI requires a separate Gradio/Streamlit interface.
+
 ## Colab compatibility
 
 The current Colab runtime uses Python 3.13 and PyTorch 2.11. Seed-VC and
