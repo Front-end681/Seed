@@ -94,9 +94,19 @@ MyDrive/VoiceFactory/repo/
 If the folder is elsewhere, set `REPO_DIR` in Cell 1 to its exact
 `/content/drive/MyDrive/...` path.
 
-The notebook is a Colab notebook, not a web UI. Run the five cells in order
-or use **Runtime -> Run all**. Outputs and audio players appear inside the
-notebook. A true web UI requires a separate Gradio/Streamlit interface.
+Run the five cells in order or use **Runtime -> Run all**. Cell 5 launches
+the Gradio UI with a share link. The UI provides target-anchor locking,
+voice design, singing generation, human audition and export.
+
+You can also launch the UI outside the notebook:
+
+```bash
+python app.py
+```
+
+Set `VOICE_FACTORY_ROOT`, `VOICE_FACTORY_CONFIG`,
+`VOICE_FACTORY_SEED_VC_REPO`, `VOICE_FACTORY_MODEL_ROOT`, and
+`VOICE_FACTORY_SVC_PYTHON` before launching.
 
 ## Colab compatibility
 

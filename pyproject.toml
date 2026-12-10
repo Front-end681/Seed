@@ -18,6 +18,7 @@ dependencies = [
 [project.optional-dependencies]
 test = ["pytest>=8"]
 download = ["huggingface_hub>=0.23"]
+ui = ["gradio>=6,<7"]
 
 [project.scripts]
 voice-factory = "voice_dataset_factory.cli:main"
