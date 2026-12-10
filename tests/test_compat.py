@@ -1,0 +1,30 @@
+from pathlib import Path
+
+from voice_dataset_factory.compat import build_python312_venv
+
+
+def test_build_python312_venv_uses_separate_environment(tmp_path: Path) -> None:
+    requirements = tmp_path / "requirements.txt"
+    requirements.write_text("torch==2.4.0\n", encoding="utf-8")
+    commands: list[list[str]] = []
+
+    def runner(command: list[str], check: bool) -> object:
+        assert check is True
+        commands.append(command)
+        return object()
+
+    python = build_python312_venv(
+        tmp_path / "venv",
+        requirements,
+        runner=runner,
+    )
+    assert python == tmp_path / "venv" / "bin" / "python"
+    assert commands[0] == ["uv", "python", "install", "3.12"]
+    assert commands[1][0:4] == ["uv", "venv", "--python", "3.12"]
+    assert commands[2][0:5] == [
+        "uv",
+        "pip",
+        "install",
+        "--python",
+        str(python),
+    ]
