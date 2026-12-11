@@ -17,10 +17,17 @@ def build_python312_venv(
         raise FileNotFoundError(requirements_file)
     venv_dir.parent.mkdir(parents=True, exist_ok=True)
     try:
-        runner([uv, "python", "install", "3.12"], check=True)
+        runner(
+            [uv, "python", "install", "3.12"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
         runner(
             [uv, "venv", "--python", "3.12", "--clear", str(venv_dir)],
             check=True,
+            capture_output=True,
+            text=True,
         )
     except subprocess.CalledProcessError as exc:
         stdout = exc.stdout.decode(errors="replace") if isinstance(exc.stdout, bytes) else exc.stdout
@@ -42,6 +49,8 @@ def build_python312_venv(
                 str(requirements_file),
             ],
             check=True,
+            capture_output=True,
+            text=True,
         )
     except subprocess.CalledProcessError as exc:
         stdout = exc.stdout.decode(errors="replace") if isinstance(exc.stdout, bytes) else exc.stdout

@@ -9,8 +9,15 @@ def test_build_python312_venv_uses_separate_environment(tmp_path: Path) -> None:
     requirements.write_text("torch==2.4.0\n", encoding="utf-8")
     commands: list[list[str]] = []
 
-    def runner(command: list[str], check: bool) -> object:
+    def runner(
+        command: list[str],
+        check: bool,
+        capture_output: bool,
+        text: bool,
+    ) -> object:
         assert check is True
+        assert capture_output is True
+        assert text is True
         commands.append(command)
         return object()
 
@@ -42,7 +49,12 @@ def test_build_python312_venv_reports_uv_stderr(tmp_path: Path) -> None:
     requirements = tmp_path / "requirements.txt"
     requirements.write_text("torch==2.4.0\n", encoding="utf-8")
 
-    def runner(command: list[str], check: bool) -> object:
+    def runner(
+        command: list[str],
+        check: bool,
+        capture_output: bool,
+        text: bool,
+    ) -> object:
         raise subprocess.CalledProcessError(
             2,
             command,
