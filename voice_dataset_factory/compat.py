@@ -16,23 +16,39 @@ def build_python312_venv(
     if not requirements_file.exists():
         raise FileNotFoundError(requirements_file)
     venv_dir.parent.mkdir(parents=True, exist_ok=True)
-    runner([uv, "python", "install", "3.12"], check=True)
-    runner(
-        [uv, "venv", "--python", "3.12", "--clear", str(venv_dir)],
-        check=True,
-    )
+    try:
+        runner([uv, "python", "install", "3.12"], check=True)
+        runner(
+            [uv, "venv", "--python", "3.12", "--clear", str(venv_dir)],
+            check=True,
+        )
+    except subprocess.CalledProcessError as exc:
+        stdout = exc.stdout.decode(errors="replace") if isinstance(exc.stdout, bytes) else exc.stdout
+        stderr = exc.stderr.decode(errors="replace") if isinstance(exc.stderr, bytes) else exc.stderr
+        raise RuntimeError(
+            f"Could not create Python 3.12 venv at {venv_dir}. "
+            f"stdout={stdout or ''} stderr={stderr or ''}"
+        ) from exc
     python = venv_dir / "bin" / "python"
-    runner(
-        [
-            uv,
-            "pip",
-            "install",
-            "--python",
-            str(python),
-            "-r",
-            str(requirements_file),
-        ],
-        check=True,
-    )
+    try:
+        runner(
+            [
+                uv,
+                "pip",
+                "install",
+                "--python",
+                str(python),
+                "-r",
+                str(requirements_file),
+            ],
+            check=True,
+        )
+    except subprocess.CalledProcessError as exc:
+        stdout = exc.stdout.decode(errors="replace") if isinstance(exc.stdout, bytes) else exc.stdout
+        stderr = exc.stderr.decode(errors="replace") if isinstance(exc.stderr, bytes) else exc.stderr
+        raise RuntimeError(
+            f"Could not install Python 3.12 requirements at {venv_dir}. "
+            f"stdout={stdout or ''} stderr={stderr or ''}"
+        ) from exc
     return python
 

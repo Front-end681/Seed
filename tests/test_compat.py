@@ -1,3 +1,4 @@
+import subprocess
 from pathlib import Path
 
 from voice_dataset_factory.compat import build_python312_venv
@@ -35,3 +36,27 @@ def test_build_python312_venv_uses_separate_environment(tmp_path: Path) -> None:
         "--python",
         str(python),
     ]
+
+
+def test_build_python312_venv_reports_uv_stderr(tmp_path: Path) -> None:
+    requirements = tmp_path / "requirements.txt"
+    requirements.write_text("torch==2.4.0\n", encoding="utf-8")
+
+    def runner(command: list[str], check: bool) -> object:
+        raise subprocess.CalledProcessError(
+            2,
+            command,
+            output=b"stdout detail",
+            stderr=b"stderr detail",
+        )
+
+    try:
+        build_python312_venv(
+            tmp_path / "venv",
+            requirements,
+            runner=runner,
+        )
+    except RuntimeError as exc:
+        assert "stderr detail" in str(exc)
+    else:
+        raise AssertionError("uv failure did not surface")
