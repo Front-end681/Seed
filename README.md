@@ -97,6 +97,24 @@ The download command reuses complete cached files and resumes partial
 downloads. The manifest is written as `download_manifest.json` inside the
 same Drive cache.
 
+The CLI prints a status line before every model:
+
+```text
+Checking cache for seed-vc...
+seed-vc: complete files found in Drive cache; skipping download.
+```
+
+or:
+
+```text
+seed-vc: downloading or resuming 0.76 GiB...
+seed-vc: ready (2 file(s)).
+```
+
+A large download can take several minutes and may appear quiet while
+Hugging Face writes the file. Do not stop the cell; rerun it to resume
+from the Drive cache.
+
 The package itself accepts `--root` or `VOICE_FACTORY_ROOT`; it does not
 assume a path.
 

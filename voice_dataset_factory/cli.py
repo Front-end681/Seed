@@ -42,13 +42,19 @@ def download(
         str,
         typer.Option(
             "--models",
-            help="Comma-separated: voxcpm2,seed-vc,yingmusic,ecapa,wavlm,separator",
+            help="Comma-separated: voxcpm2,seed-vc,yingmusic,ecapa,wavlm,separator,dnsmos",
         ),
     ],
 ) -> None:
     """Download pinned model files without running model inference."""
     names = [name.strip() for name in models.split(",") if name.strip()]
-    manifest = download_models(names, destination)
+    typer.echo(f"Model cache: {destination}")
+    manifest = download_models(
+        names,
+        destination,
+        progress=typer.echo,
+    )
+    typer.echo(f"Manifest: {destination / 'download_manifest.json'}")
     typer.echo(json.dumps(manifest, indent=2, sort_keys=True))
 
 
