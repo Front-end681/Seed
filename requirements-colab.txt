@@ -1,0 +1,19 @@
+# Fast, conflict-free Colab requirements for Seed-VC + Easy UI.
+# Keeps Colab's pre-installed CUDA PyTorch & NumPy intact to avoid pip backtracking.
+accelerate>=0.30.0
+scipy>=1.11.0
+librosa>=0.10.2
+huggingface-hub>=0.28.1
+munch>=4.0.0
+einops>=0.8.0
+gradio>=4.44.0
+pydub>=0.25.1
+transformers>=4.46.3
+soundfile>=0.12.1
+hydra-core>=1.3.2
+omegaconf>=2.3.0
+pyyaml
+python-dotenv
+tqdm
+matplotlib
+deep-translator
