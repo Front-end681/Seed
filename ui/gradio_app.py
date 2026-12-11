@@ -42,6 +42,10 @@ class VoiceStudioApp:
         self.conversion_results = []
         self.accepted_segments = []
         
+        # Model instances for memory management
+        self.vox_cpm2_wrapper = None
+        self.seed_vc_wrapper = None
+        
         # Initialize managers
         self.history_manager = HistoryManager(config)
         self.anchor_manager = AnchorManager(config, self.cache_manager)
@@ -123,6 +127,9 @@ class VoiceStudioApp:
                 output_dir=output_dir,
                 num_candidates=num_candidates
             )
+            
+            # Store VoxCPM2 wrapper for memory management (unload before Seed-VC)
+            self.vox_cpm2_wrapper = vox
             
             self.generated_candidates = candidates
             
@@ -218,6 +225,13 @@ The anchor is now ready for singing conversion.
         
         try:
             logger.info(f"Starting conversion: {source_audio} -> {anchor_name}")
+            
+            # ⚠️重要: Free VRAM from VoxCPM2 before loading Seed-VC to prevent OOM on Colab T4
+            if self.vox_cpm2_wrapper is not None:
+                logger.info("🗑️ Unloading VoxCPM2 from VRAM before loading Seed-VC...")
+                self.vox_cpm2_wrapper.unload()
+                self.vox_cpm2_wrapper = None
+                logger.info("✅ VoxCPM2 unloaded successfully")
             
             results = convert_singing(
                 source_path=source_audio,

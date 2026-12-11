@@ -19,6 +19,10 @@ environment:
     - "gradio"
     - "pyyaml"
     - "huggingface_hub"
+    - "munch"
+    - "einops"
+    - "pydub"
+    - "resemblyzer"
 
 # Cache Paths (Google Drive persistent storage)
 cache:
@@ -26,6 +30,10 @@ cache:
   torch_home: "/content/drive/MyDrive/VoiceFactory/models_cache/torch"
   seed_vc_path: "/content/drive/MyDrive/VoiceFactory/models_cache/seed_vc"
   download_manifest: "/content/drive/MyDrive/VoiceFactory/models_cache/download_manifest.json"
+
+# Local Seed-VC repository path (uploaded by user)
+seed_vc:
+  local_path: "/content/seed-vc-main/seed-vc-main"
 
 # Output Paths
 outputs:
@@ -40,12 +48,18 @@ models:
     sample_rate: 48000
     num_candidates: 8
   
-  seed_vc:
+  seed_vc_model:
     repo_id: "Plachta/Seed-VC"
     model_name: "seed-uvit-whisper-base"
     sample_rate: 44100
     f0_extractor: "rmvpe"
     vocoder: "BigVGAN"
+  
+  ecapa_tdnn:
+    repo_id: "speechbrain/spkrec-voxceleb"
+    sample_rate: 16000
+    similarity_threshold_anchor: 0.70
+    similarity_threshold_source: 0.45
   
   ecapa_tdnn:
     repo_id: "speechbrain/spkrec-ecapa-voxceleb"

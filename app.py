@@ -14,6 +14,12 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+# Add local Seed-VC repository to path
+SEED_VC_LOCAL = Path("/content/seed-vc-main/seed-vc-main")
+if SEED_VC_LOCAL.exists():
+    sys.path.insert(0, str(SEED_VC_LOCAL))
+    logger.info(f"Added Seed-VC local path: {SEED_VC_LOCAL}")
+
 # Setup logging
 logging.basicConfig(
     level=logging.INFO,
