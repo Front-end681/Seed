@@ -16,7 +16,8 @@ def test_public_notebook_has_three_ordered_cells() -> None:
     assert "PUBLIC_REPO_URL" in second
     assert "ROOT / 'repos' / 'Seed_Public'" in second
     assert "ROOT / 'repos' / 'seed-vc'" in second
-    assert "voice-factory download" in second
+    assert "subprocess.run(download_command" in second
+    assert "Starting model cache setup" in second
     assert "voxcpm2" in second
     assert "gradio_app import launch" in third
     assert "share=True" in third
