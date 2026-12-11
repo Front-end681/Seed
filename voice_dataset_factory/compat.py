@@ -10,6 +10,7 @@ def build_python312_venv(
     requirements_file: str | Path,
     uv: str = "uv",
     runner: Callable[..., subprocess.CompletedProcess] = subprocess.run,
+    progress: Callable[[str], None] | None = None,
 ) -> Path:
     venv_dir = Path(venv_dir)
     requirements_file = Path(requirements_file)
@@ -17,16 +18,20 @@ def build_python312_venv(
         raise FileNotFoundError(requirements_file)
     venv_dir.parent.mkdir(parents=True, exist_ok=True)
     try:
+        if progress:
+            progress("Installing managed Python 3.12...")
         runner(
             [uv, "python", "install", "3.12"],
             check=True,
-            capture_output=True,
+            capture_output=False,
             text=True,
         )
+        if progress:
+            progress(f"Creating Python 3.12 venv at {venv_dir}...")
         runner(
             [uv, "venv", "--python", "3.12", "--clear", str(venv_dir)],
             check=True,
-            capture_output=True,
+            capture_output=False,
             text=True,
         )
     except subprocess.CalledProcessError as exc:
@@ -38,6 +43,8 @@ def build_python312_venv(
         ) from exc
     python = venv_dir / "bin" / "python"
     try:
+        if progress:
+            progress(f"Installing Seed-VC requirements from {requirements_file}...")
         runner(
             [
                 uv,
@@ -49,7 +56,7 @@ def build_python312_venv(
                 str(requirements_file),
             ],
             check=True,
-            capture_output=True,
+            capture_output=False,
             text=True,
         )
     except subprocess.CalledProcessError as exc:
@@ -59,5 +66,7 @@ def build_python312_venv(
             f"Could not install Python 3.12 requirements at {venv_dir}. "
             f"stdout={stdout or ''} stderr={stderr or ''}"
         ) from exc
+    if progress:
+        progress(f"Python 3.12 venv ready: {python}")
     return python
 
