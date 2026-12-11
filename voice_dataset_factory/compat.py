@@ -18,7 +18,7 @@ def build_python312_venv(
     venv_dir.parent.mkdir(parents=True, exist_ok=True)
     runner([uv, "python", "install", "3.12"], check=True)
     runner(
-        [uv, "venv", "--python", "3.12", "--allow-existing", str(venv_dir)],
+        [uv, "venv", "--python", "3.12", "--clear", str(venv_dir)],
         check=True,
     )
     python = venv_dir / "bin" / "python"

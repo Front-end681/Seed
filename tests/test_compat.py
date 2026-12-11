@@ -20,7 +20,14 @@ def test_build_python312_venv_uses_separate_environment(tmp_path: Path) -> None:
     )
     assert python == tmp_path / "venv" / "bin" / "python"
     assert commands[0] == ["uv", "python", "install", "3.12"]
-    assert commands[1][0:4] == ["uv", "venv", "--python", "3.12"]
+    assert commands[1] == [
+        "uv",
+        "venv",
+        "--python",
+        "3.12",
+        "--clear",
+        str(tmp_path / "venv"),
+    ]
     assert commands[2][0:5] == [
         "uv",
         "pip",
