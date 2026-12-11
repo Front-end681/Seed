@@ -18,6 +18,8 @@ def test_public_notebook_has_three_ordered_cells() -> None:
     assert "ROOT / 'repos' / 'seed-vc'" in second
     assert "subprocess.run(download_command" in second
     assert "Starting model cache setup" in second
+    assert "Installing {package}..." in second
+    assert "Completed {package}." in second
     assert "voxcpm2" in second
     assert "gradio_app import launch" in third
     assert "share=True" in third
