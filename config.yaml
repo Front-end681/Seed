@@ -1,0 +1,79 @@
+# Voice Studio Factory Configuration
+project:
+  name: "Voice Studio Factory"
+  version: "1.0.0"
+  base_path: "/content/drive/MyDrive/VoiceFactory"
+
+# Environment Setup
+environment:
+  python_version: "3.12"
+  venv_path: "/content/venv"
+  requirements:
+    - "torch==2.5.1"
+    - "torchaudio==2.5.1"
+    - "numpy==1.26.4"
+    - "praat-parselmouth"
+    - "librosa"
+    - "soundfile"
+    - "speechbrain"
+    - "gradio"
+    - "pyyaml"
+    - "huggingface_hub"
+
+# Cache Paths (Google Drive persistent storage)
+cache:
+  hf_home: "/content/drive/MyDrive/VoiceFactory/models_cache/hf"
+  torch_home: "/content/drive/MyDrive/VoiceFactory/models_cache/torch"
+  seed_vc_path: "/content/drive/MyDrive/VoiceFactory/models_cache/seed_vc"
+  download_manifest: "/content/drive/MyDrive/VoiceFactory/models_cache/download_manifest.json"
+
+# Output Paths
+outputs:
+  anchors_dir: "/content/drive/MyDrive/VoiceFactory/outputs/anchors"
+  singing_dir: "/content/drive/MyDrive/VoiceFactory/outputs/singing"
+  exports_dir: "/content/drive/MyDrive/VoiceFactory/exports"
+
+# Model Configuration
+models:
+  vox_cpm2:
+    repo_id: "openbmb/VoxCPM2"
+    sample_rate: 48000
+    num_candidates: 8
+  
+  seed_vc:
+    repo_id: "Plachta/Seed-VC"
+    model_name: "seed-uvit-whisper-base"
+    sample_rate: 44100
+    f0_extractor: "rmvpe"
+    vocoder: "BigVGAN"
+  
+  ecapa_tdnn:
+    repo_id: "speechbrain/spkrec-ecapa-voxceleb"
+    sample_rate: 16000
+    similarity_threshold_anchor: 0.70
+    similarity_threshold_source: 0.45
+
+# Audio Processing
+audio:
+  target_sample_rate: 40000  # For Applio/RVC export
+  segment_min_duration: 3.0
+  segment_max_duration: 10.0
+  clipping_threshold: 0.99
+
+# Voice Analysis Parameters
+analysis:
+  f0_min: 50
+  f0_max: 1100
+  hnr_threshold_breathy: 10.0
+  jitter_threshold_rough: 0.02
+  shimmer_threshold_rough: 0.05
+  spectral_tilt_warm_threshold: -5.0
+
+# Gradio UI
+ui:
+  theme: "dark"
+  share: true
+  max_queue_size: 10
+  allowed_paths:
+    - "/content/drive/MyDrive/VoiceFactory"
+    - "/content"
