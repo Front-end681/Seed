@@ -4,7 +4,7 @@ import librosa
 import numpy as np
 from pydub import AudioSegment
 import yaml
-from modules.commons import build_model, load_checkpoint, recursive_munch
+from modules.commons import build_model, load_checkpoint, recursive_munch, midi_to_f0_curve, smooth_f0_octave_guard
 from hf_utils import load_custom_model_from_hf
 from modules.campplus.DTDNN import CAMPPlus
 from modules.bigvgan import bigvgan
@@ -365,8 +365,8 @@ class SeedVCWrapper:
     @torch.no_grad()
     @torch.inference_mode()
     def convert_voice(self, source, target, diffusion_steps=10, length_adjust=1.0,
-                     inference_cfg_rate=0.7, f0_condition=False, auto_f0_adjust=True, 
-                     pitch_shift=0, stream_output=True):
+                     inference_cfg_rate=0.7, f0_condition=False, auto_f0_adjust=True,
+                     pitch_shift=0, stream_output=True, melody_f0=None, anti_leak=False):
         """
         Convert both timbre and voice from source to target.
         
@@ -405,7 +405,36 @@ class SeedVCWrapper:
         # Resample to 16kHz for feature extraction
         ref_waves_16k = torchaudio.functional.resample(ref_audio, sr, 16000)
         converted_waves_16k = torchaudio.functional.resample(source_audio, sr, 16000)
-        
+        orig_16k_len = converted_waves_16k.size(-1)
+
+        # Optional: strip source speaker timbre before content extraction (anti-leak)
+        if anti_leak:
+            try:
+                from inference import get_tone_color_converter
+                tcc = get_tone_color_converter()
+                tcc_sr = tcc.hps.data.sampling_rate
+                src_22k = torchaudio.functional.resample(source_audio, sr, tcc_sr)
+                src_len = torch.LongTensor([src_22k.size(-1)]).to(self.device)
+                src_se = tcc.extract_se(src_22k, src_len)
+                ref_22k = torchaudio.functional.resample(ref_audio, sr, tcc_sr)
+                ref_len = torch.LongTensor([ref_22k.size(-1)]).to(self.device)
+                tgt_se = tcc.extract_se(ref_22k, ref_len)
+                neutral_22k = tcc.convert(src_22k, src_len, src_se, tgt_se, tau=0.30)
+                if neutral_22k.ndim == 3:
+                    neutral_22k = neutral_22k.squeeze(1)
+                elif neutral_22k.ndim == 1:
+                    neutral_22k = neutral_22k.unsqueeze(0)
+                converted_waves_16k = torchaudio.functional.resample(neutral_22k.float(), tcc_sr, 16000)
+                if converted_waves_16k.size(-1) > orig_16k_len:
+                    converted_waves_16k = converted_waves_16k[:, :orig_16k_len]
+                elif converted_waves_16k.size(-1) < orig_16k_len:
+                    converted_waves_16k = torch.nn.functional.pad(
+                        converted_waves_16k, (0, orig_16k_len - converted_waves_16k.size(-1))
+                    )
+                print("[anti_leak] Source timbre stripped via OpenVoice")
+            except Exception as e:
+                print(f"[anti_leak] OpenVoice unavailable, keeping source timbre: {e}")
+
         # Extract Whisper features
         S_alt = self._process_whisper_features(converted_waves_16k, is_source=True)
         S_ori = self._process_whisper_features(ref_waves_16k, is_source=False)
@@ -431,27 +460,36 @@ class SeedVCWrapper:
         # Process F0 if needed
         if f0_condition:
             F0_ori = self.rmvpe.infer_from_audio(ref_waves_16k[0], thred=0.03)
-            F0_alt = self.rmvpe.infer_from_audio(converted_waves_16k[0], thred=0.03)
-            
+
+            if melody_f0 is not None:
+                # Use the provided external melody curve (MIDI / F0) as target F0
+                F0_alt = np.asarray(melody_f0, dtype=np.float32)
+            else:
+                F0_alt = self.rmvpe.infer_from_audio(converted_waves_16k[0], thred=0.03)
+
             if self.device == "mps":
                 F0_ori = torch.from_numpy(F0_ori).float().to(self.device)[None]
                 F0_alt = torch.from_numpy(F0_alt).float().to(self.device)[None]
             else:
                 F0_ori = torch.from_numpy(F0_ori).to(self.device)[None]
                 F0_alt = torch.from_numpy(F0_alt).to(self.device)[None]
-            
+
+            # Smooth the target melody / source F0 curve
+            F0_alt = smooth_f0_octave_guard(F0_alt)
+
             voiced_F0_ori = F0_ori[F0_ori > 1]
             voiced_F0_alt = F0_alt[F0_alt > 1]
-            
+
             log_f0_alt = torch.log(F0_alt + 1e-5)
             voiced_log_f0_ori = torch.log(voiced_F0_ori + 1e-5)
             voiced_log_f0_alt = torch.log(voiced_F0_alt + 1e-5)
             median_log_f0_ori = torch.median(voiced_log_f0_ori)
             median_log_f0_alt = torch.median(voiced_log_f0_alt)
-            
+
             # Shift alt log f0 level to ori log f0 level
             shifted_log_f0_alt = log_f0_alt.clone()
-            if auto_f0_adjust:
+            if auto_f0_adjust and melody_f0 is None:
+                # Only auto-level when F0 is extracted from the source voice
                 shifted_log_f0_alt[F0_alt > 1] = log_f0_alt[F0_alt > 1] - median_log_f0_alt + median_log_f0_ori
             shifted_f0_alt = torch.exp(shifted_log_f0_alt)
             if pitch_shift != 0:

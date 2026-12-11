@@ -558,8 +558,15 @@ def convert_audio(
     anti_leak=False,
     anti_leak_tau=0.30,
     clean_source=True,
+    melody_f0=None,
 ):
-    """Convert a single source audio file (or preloaded array) to the target voice timbre."""
+    """Convert a single source audio file (or preloaded array) to the target voice timbre.
+
+    Args:
+        melody_f0: Optional external melody curve (Hz per frame). If provided and
+            f0_condition is True, this curve is used as the target F0 instead of
+            extracting F0 from the source audio. Leave None to auto-extract from source.
+    """
     model, semantic_fn, f0_fn, vocoder_fn, _, mel_fn, mel_fn_args = models_bundle
     sr = mel_fn_args['sampling_rate']
     if target_features is None:
@@ -642,8 +649,16 @@ def convert_audio(
     target_lengths = torch.LongTensor([int(mel.size(2) * length_adjust)]).to(mel.device)
 
     if f0_condition:
-        F0_alt = f0_fn(converted_waves_16k[0], thred=0.03)
-        F0_alt = smooth_f0_octave_guard(torch.from_numpy(F0_alt).to(device)[None])
+        if melody_f0 is not None:
+            # Use provided external melody curve as target F0 (no source extraction)
+            if isinstance(melody_f0, np.ndarray):
+                F0_alt = melody_f0.astype(np.float32)
+            else:
+                F0_alt = np.asarray(melody_f0, dtype=np.float32)
+            F0_alt = smooth_f0_octave_guard(torch.from_numpy(F0_alt).to(device)[None])
+        else:
+            F0_alt = f0_fn(converted_waves_16k[0], thred=0.03)
+            F0_alt = smooth_f0_octave_guard(torch.from_numpy(F0_alt).to(device)[None])
         shifted_f0_alt = compute_shifted_f0(
             F0_ori, F0_alt, auto_f0_adjust=auto_f0_adjust, pitch_shift=semi_tone_shift
         )

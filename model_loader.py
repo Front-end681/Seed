@@ -10,6 +10,7 @@ This module provides:
 
 import torch
 import threading
+import numpy as np
 from functools import lru_cache
 from typing import Dict, Any, Optional, Tuple
 import hashlib
@@ -304,6 +305,7 @@ def convert_audio_with_cache(
     max_ref_sec: float = 12.0,
     blend_target_path: Optional[str] = None,
     blend_ratio: float = 0.0,
+    melody_f0: Optional[np.ndarray] = None,
 ) -> Tuple[torch.Tensor, int]:
     """
     Convert audio with automatic target features caching.
@@ -342,6 +344,7 @@ def convert_audio_with_cache(
         anti_leak=anti_leak,
         anti_leak_tau=anti_leak_tau,
         clean_source=clean_source,
+        melody_f0=melody_f0,
     )
 
 
@@ -362,6 +365,7 @@ def convert_batch_parallel(
     blend_target_path: Optional[str] = None,
     blend_ratio: float = 0.0,
     batch_size: int = 4,
+    melody_f0: Optional[np.ndarray] = None,
 ) -> list:
     """
     Convert multiple source files in parallel batches.
@@ -407,6 +411,7 @@ def convert_batch_parallel(
                     anti_leak=anti_leak,
                     anti_leak_tau=anti_leak_tau,
                     clean_source=True,
+                    melody_f0=melody_f0,
                 )
                 results.append((source_path, audio, sr))
             except Exception as e:

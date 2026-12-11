@@ -2,7 +2,8 @@ import gradio as gr
 import torch
 import yaml
 import argparse
-from modules.commons import str2bool
+import librosa
+from modules.commons import str2bool, midi_to_f0_curve
 
 # Set up device and torch configurations
 if torch.cuda.is_available():
@@ -47,7 +48,8 @@ def load_v2_models(args):
 # Wrapper functions for GPU decoration
 def convert_voice_v1_wrapper(source_audio_path, target_audio_path, diffusion_steps=10,
                              length_adjust=1.0, inference_cfg_rate=0.7, f0_condition=False,
-                             auto_f0_adjust=True, pitch_shift=0, stream_output=True):
+                             auto_f0_adjust=True, pitch_shift=0, stream_output=True,
+                             melody_f0_path=None, anti_leak=False):
     """
     Wrapper function for vc_wrapper.convert_voice that can be decorated with @spaces.GPU
     """
@@ -55,6 +57,14 @@ def convert_voice_v1_wrapper(source_audio_path, target_audio_path, diffusion_ste
     from seed_vc_wrapper import SeedVCWrapper
     if vc_wrapper_v1 is None:
         vc_wrapper_v1 = SeedVCWrapper()
+
+    # Parse optional MIDI melody into an F0 curve (Hz per frame)
+    melody_f0 = None
+    if melody_f0_path is not None:
+        src_audio, sr = librosa.load(source_audio_path, sr=44100 if f0_condition else 22050)
+        hop_length = 512 if f0_condition else 256
+        duration_seconds = len(src_audio) / sr
+        melody_f0 = midi_to_f0_curve(melody_f0_path, duration_seconds, sr=sr, hop_length=hop_length)
 
     # Use yield from to properly handle the generator
     yield from vc_wrapper_v1.convert_voice(
@@ -66,7 +76,9 @@ def convert_voice_v1_wrapper(source_audio_path, target_audio_path, diffusion_ste
         f0_condition=f0_condition,
         auto_f0_adjust=auto_f0_adjust,
         pitch_shift=pitch_shift,
-        stream_output=stream_output
+        stream_output=stream_output,
+        melody_f0=melody_f0,
+        anti_leak=anti_leak,
     )
 
 
@@ -122,15 +134,18 @@ def create_v1_interface():
                     info="Roughly adjust F0 to match target voice. Only works when F0 conditioned model is used. / 粗略调整 F0 以匹配目标音色，仅在勾选 '启用F0输入' 时生效"),
         gr.Slider(label='Pitch shift / 音调变换', minimum=-24, maximum=24, step=1, value=0,
                   info="Pitch shift in semitones, only works when F0 conditioned model is used / 半音数的音高变换，仅在勾选 '启用F0输入' 时生效"),
+        gr.File(label="MIDI melody file (optional) / ملف لحن MIDI (اختياري)", file_types=[".mid", ".midi"]),
+        gr.Checkbox(label="Anti-leak source timbre / إزالة تسريب صوت المصدر", value=False,
+                    info="Replaces source speaker timbre with target voice before conversion / يستبدل صوت المتكلم الأصلي بصوت الهدف قبل التحويل"),
     ]
 
     examples = [
-        ["examples/source/yae_0.wav", "examples/reference/dingzhen_0.wav", 25, 1.0, 0.7, False, True, 0],
-        ["examples/source/jay_0.wav", "examples/reference/azuma_0.wav", 25, 1.0, 0.7, True, True, 0],
+        ["examples/source/yae_0.wav", "examples/reference/dingzhen_0.wav", 25, 1.0, 0.7, False, True, 0, None, False],
+        ["examples/source/jay_0.wav", "examples/reference/azuma_0.wav", 25, 1.0, 0.7, True, True, 0, None, False],
         ["examples/source/Wiz Khalifa,Charlie Puth - See You Again [vocals]_[cut_28sec].wav",
-         "examples/reference/teio_0.wav", 100, 1.0, 0.7, True, False, 0],
+         "examples/reference/teio_0.wav", 100, 1.0, 0.7, True, False, 0, None, False],
         ["examples/source/TECHNOPOLIS - 2085 [vocals]_[cut_14sec].wav",
-         "examples/reference/trump_0.wav", 50, 1.0, 0.7, True, False, -12],
+         "examples/reference/trump_0.wav", 50, 1.0, 0.7, True, False, -12, None, False],
     ]
 
     outputs = [

@@ -523,3 +523,56 @@ def recursive_munch(d):
         return [recursive_munch(v) for v in d]
     else:
         return d
+
+
+def midi_to_f0_curve(midi_path, duration_seconds, sr=44100, hop_length=512):
+    """Convert a MIDI file to an F0 curve (Hz per frame) aligned to a duration.
+
+    Returns np.ndarray shape (num_frames,) with Hz values; 0 where no note is active.
+    Requires the optional ``mido`` package. Returns zeros if mido is missing or the file
+    cannot be parsed, so callers can fall back to source-F0 extraction.
+    """
+    try:
+        import mido
+    except ImportError:
+        return np.zeros(int(np.ceil(duration_seconds * sr / hop_length)), dtype=np.float32)
+
+    try:
+        mid = mido.MidiFile(midi_path)
+    except Exception:
+        return np.zeros(int(np.ceil(duration_seconds * sr / hop_length)), dtype=np.float32)
+
+    num_frames = int(np.ceil(duration_seconds * sr / hop_length))
+    f0_curve = np.zeros(num_frames, dtype=np.float32)
+
+    ticks_per_beat = mid.ticks_per_beat if mid.ticks_per_beat else 480
+    tempo_us_per_beat = 500000  # default 120 BPM
+    events = []
+    active_notes = {}
+
+    for track in mid.tracks:
+        current_tick = 0
+        for msg in track:
+            current_tick += msg.time
+            if msg.type == 'set_tempo':
+                tempo_us_per_beat = msg.tempo
+            elif msg.type == 'note_on' and getattr(msg, 'velocity', 0) > 0:
+                freq = 440.0 * (2.0 ** ((msg.note - 69) / 12.0))
+                active_notes[msg.note] = (current_tick, freq)
+            elif msg.type in ('note_off', 'note_on') and getattr(msg, 'velocity', 0) == 0:
+                if msg.note in active_notes:
+                    start_tick, freq = active_notes.pop(msg.note)
+                    events.append((start_tick, current_tick, freq))
+
+    us_per_tick = tempo_us_per_beat / ticks_per_beat
+    for start_tick, end_tick, freq in events:
+        start_sec = start_tick * us_per_tick / 1e6
+        end_sec = end_tick * us_per_tick / 1e6
+        start_frame = int(start_sec * sr / hop_length)
+        end_frame = int(end_sec * sr / hop_length)
+        if end_frame > num_frames:
+            end_frame = num_frames
+        if start_frame < end_frame:
+            f0_curve[start_frame:end_frame] = freq
+
+    return f0_curve
